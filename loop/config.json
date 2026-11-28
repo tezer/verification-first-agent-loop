@@ -1,0 +1,14 @@
+{
+  "omb_port": 18799,
+  "llama_server": "tools/llama/llama-b12823/llama-server",
+  "check_image": "python:3.12-slim",
+  "expected_checks": {"visible": 6, "hidden": 6},
+  "max_attempts": 4,
+  "token_budget": 60000,
+  "models": {
+    "writer": {"bot": "Writer", "name": "qwen2.5-coder-14b-instruct-q4_k_m", "family": "Qwen (Alibaba)",
+               "file": "models/qwen2.5-coder-14b-instruct-q4_k_m.gguf", "port": 8091, "ctx": 8192},
+    "judge":  {"bot": "Judge", "name": "gemma-3-12b-it-q4_k_m", "family": "Gemma (Google)",
+               "file": "models/gemma-3-12b-it-Q4_K_M.gguf", "port": 8092, "ctx": 8192}
+  }
+}

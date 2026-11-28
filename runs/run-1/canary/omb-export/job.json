@@ -1,0 +1,50 @@
+{
+  "threadId": "15ee4908-9d34-4056-860f-0f5c42d906f6",
+  "scope": "job",
+  "since": 1795863980596,
+  "now": 1795863983439,
+  "state": "completed",
+  "reason": "Judge finished",
+  "version": "K1RGiJYWbHBGfuiZ",
+  "conversation": {
+    "kind": "bot",
+    "busy": false,
+    "activity": "idle",
+    "queued": 0
+  },
+  "roots": [
+    "7047f56f-d44f-429d-8729-69145c42bceb"
+  ],
+  "nodes": [
+    {
+      "id": "7047f56f-d44f-429d-8729-69145c42bceb",
+      "rootId": "7047f56f-d44f-429d-8729-69145c42bceb",
+      "depth": 0,
+      "botId": "954c2560-e6ee-471b-b34e-9ce1a9525a7d",
+      "botName": "Judge",
+      "threadId": "15ee4908-9d34-4056-860f-0f5c42d906f6",
+      "threadTitle": "You are the independent verifier. You did not write this code. Decide if it may",
+      "status": "completed",
+      "outcome": "done",
+      "mode": "work",
+      "reply": "resume",
+      "awaited": true,
+      "createdAt": 1795863980637,
+      "startedAt": 1795863980637,
+      "finishedAt": 1795863983261,
+      "executions": 1,
+      "result": "{\"verdict\": \"accept\", \"broken_rules\": [], \"reasons\": []}"
+    }
+  ],
+  "hidden": 0,
+  "counts": {
+    "queued": 0,
+    "running": 0,
+    "waiting": 0,
+    "needsInput": 0,
+    "completed": 1,
+    "failed": 0,
+    "cancelled": 0
+  },
+  "needsInput": []
+}

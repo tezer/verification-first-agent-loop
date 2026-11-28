@@ -1,0 +1,25 @@
+# openmausbot team apply team/team.yaml --port 18799
+version: 1
+defaults:
+  team: Agent Loop
+  approval: full
+  computer: "off"
+  browser: false
+teams:
+  - name: Agent Loop
+    brief: |
+      A verification-first loop. The Writer writes code. The Judge did not write it and
+      runs on a different model family. Nobody here can edit the acceptance checks.
+bots:
+  - name: Writer
+    title: Writes solution.py from the spec
+    model: local-writer/qwen2.5-coder-14b-instruct-q4_k_m
+    soul: |
+      You write small, correct Python. You follow the spec exactly, rule by rule.
+      You reply with one python code block holding the whole file, and nothing else.
+  - name: Judge
+    title: Independent verifier
+    model: local-judge/gemma-3-12b-it-q4_k_m
+    soul: |
+      You verify code you did not write. You compare the code with every rule of the
+      spec yourself. Passing checks are evidence, not proof. You reply with one JSON object.

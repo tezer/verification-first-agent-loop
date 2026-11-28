@@ -1,0 +1,18 @@
+{
+  "instances": {
+    "local-writer": {
+      "driver": "openai-compat",
+      "displayName": "Local Qwen coder (llama.cpp)",
+      "environment": { "LOCAL_LLAMA_KEY": "local-no-key" },
+      "config": { "url": "http://127.0.0.1:8091/v1", "apiKeyEnv": "LOCAL_LLAMA_KEY",
+                  "model": "qwen2.5-coder-14b-instruct-q4_k_m", "tools": false }
+    },
+    "local-judge": {
+      "driver": "openai-compat",
+      "displayName": "Local Gemma (llama.cpp)",
+      "environment": { "LOCAL_LLAMA_KEY": "local-no-key" },
+      "config": { "url": "http://127.0.0.1:8092/v1", "apiKeyEnv": "LOCAL_LLAMA_KEY",
+                  "model": "gemma-3-12b-it-q4_k_m", "tools": false }
+    }
+  }
+}

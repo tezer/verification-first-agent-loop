@@ -1,0 +1,1 @@
+{"verdict": "accept", "broken_rules": [], "reasons": []}
