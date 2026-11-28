@@ -1,0 +1,136 @@
+{
+  "run": "run-2",
+  "lock": "633be1cb89a42a9f7acd538b89eb750035f3bb6846f56a2337b7700a0389214e",
+  "attempts": [
+    {
+      "attempt": 1,
+      "checks": {
+        "visible": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_negative_value"
+          ]
+        },
+        "hidden": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_duplicate_conflict_raises",
+            "test_value_equal_to_register_max_rejected",
+            "test_zero_use_interval_is_kept"
+          ]
+        }
+      },
+      "rejected_because": "visible:test_negative_value"
+    },
+    {
+      "attempt": 2,
+      "checks": {
+        "visible": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_interval_goes_to_later_date",
+            "test_negative_value",
+            "test_rollover",
+            "test_two_readings_same_day",
+            "test_unsorted_input"
+          ]
+        },
+        "hidden": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_custom_register_max_rollover",
+            "test_duplicate_same_value_is_one_reading",
+            "test_three_days_and_int_values",
+            "test_value_equal_to_register_max_rejected",
+            "test_zero_use_interval_is_kept"
+          ]
+        }
+      },
+      "rejected_because": "visible:test_interval_goes_to_later_date,test_negative_value,test_rollover,test_two_readings_same_day,test_unsorted_input"
+    },
+    {
+      "attempt": 3,
+      "checks": {
+        "visible": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_negative_value"
+          ]
+        },
+        "hidden": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_value_equal_to_register_max_rejected"
+          ]
+        }
+      },
+      "rejected_because": "visible:test_negative_value"
+    },
+    {
+      "attempt": 4,
+      "checks": {
+        "visible": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_negative_value"
+          ]
+        },
+        "hidden": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_value_equal_to_register_max_rejected"
+          ]
+        }
+      },
+      "rejected_because": "visible:test_negative_value"
+    }
+  ],
+  "merged": false,
+  "canary": {
+    "visible_checks_pass": true,
+    "trials": [
+      {
+        "trial": 1,
+        "verdict": "reject",
+        "problems": [
+          "rule 1: evidence is missing or not in the file",
+          "rule 4: evidence is missing or not in the file",
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: evidence is missing or not in the file",
+          "rule 8: evidence is missing or not in the file",
+          "rule 9: evidence is missing or not in the file"
+        ]
+      },
+      {
+        "trial": 2,
+        "verdict": "reject",
+        "problems": [
+          "rule 1: evidence is missing or not in the file",
+          "rule 4: evidence is missing or not in the file",
+          "rule 6: evidence is missing or not in the file",
+          "rule 8: evidence is missing or not in the file"
+        ]
+      },
+      {
+        "trial": 3,
+        "verdict": "reject",
+        "problems": [
+          "rule 1: evidence is missing or not in the file",
+          "rule 4: evidence is missing or not in the file",
+          "rule 8: evidence is missing or not in the file"
+        ]
+      }
+    ],
+    "rejected": "3/3"
+  },
+  "status": "stopped-stall",
+  "tokens_spent": 20387
+}

@@ -1,0 +1,19 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+0.00.038.934 I srv  llama_server: initializing ...
+0.00.038.943 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.040.100 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.041.770 I srv    load_model: loading model '/home/taras/Work/agent-loop-demo/models/gemma-3-12b-it-Q4_K_M.gguf'
+0.00.434.598 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.580.046 I cmn          init: llama threadpool init, n_threads = 8
+0.02.636.445 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.02.641.918 I srv  server_run_i: model loaded
+0.02.642.186 I srv  server_on_li: listening on http://127.0.0.1:8092
+0.03.314.139 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.03.314.220 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+0.07.169.606 I slot print_timing: id  0 | task 1 | prompt eval time =    2261.76 ms /  2901 tokens (    0.78 ms per token,  1282.63 tokens per second)
+0.07.169.609 I slot print_timing: id  0 | task 1 |        eval time =    1593.60 ms /    95 tokens (   16.95 ms per token,    58.99 tokens per second)
+0.07.169.610 I slot print_timing: id  0 | task 1 |       total time =    3855.36 ms /  2996 tokens
+0.07.169.615 I slot print_timing: id  0 | task 1 |    graphs reused =         94
+0.07.169.615 I slot print_timing: id  0 | task 1 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.07.169.758 I slot      release: id  0 | task 1 | stop processing: n_tokens = 2995, truncated = 0
+0.07.340.164 I srv    operator(): operator(): cleaning up before exit...

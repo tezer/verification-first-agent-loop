@@ -1,0 +1,1 @@
+{"run": "run-1c", "step": "canary", "role": "judge", "bot": "Judge", "model": "gemma-3-12b-it-q4_k_m", "family": "Gemma (Google)", "via": "openmausbot", "prompt_tokens": 2876, "completion_tokens": 81, "gen_seconds": 1.36, "tokens_per_s": 59.7, "wall_seconds": 4.1, "model_load_seconds": 3.1, "omb_exit": 0, "omb_state": "completed"}

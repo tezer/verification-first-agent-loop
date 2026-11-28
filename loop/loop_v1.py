@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Verification-first agent loop on open-weight models, driven through OpenMausBot.
+
+One run:
+  1. Verify that the spec and the checks still match checks.lock (agents cannot edit them).
+  2. Canary: the judge bot is shown a planted defect. It must reject it, or nothing merges.
+  3. Writer bot (model family A) writes solution.py from the spec and the visible checks.
+  4. Visible and hidden checks run in Docker with no network. Any failure blocks merge.
+  5. Judge bot (model family B, did not write the code) gives the verdict.
+  6. Merge only when checks pass AND the judge accepts. Every step leaves an artifact.
+
+Stops: attempt limit, token budget, and a stall stop (same failure twice in a row).
+Standard library only.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CFG = json.loads((ROOT / "loop" / "config.json").read_text())
+RUNS = ROOT / "runs"
+OMB = ["openmausbot"]
+OMB_PORT = str(CFG["omb_port"])
+
+
+# ---------- locked checks ----------------------------------------------------
+def tree_hash() -> str:
+    h = hashlib.sha256()
+    files = sorted(p for d in ("task", "checks", "planted") for p in (ROOT / d).rglob("*")
+                   if p.is_file() and "__pycache__" not in p.parts)
+    for p in files:
+        h.update(str(p.relative_to(ROOT)).encode())
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def verify_lock() -> str:
+    want = (ROOT / "checks.lock").read_text().strip()
+    got = tree_hash()
+    if want != got:
+        sys.exit(f"BLOCKED: spec or checks changed since they were frozen.\n lock {want}\n now  {got}")
+    return got
+
+
+# ---------- model servers (one model on the GPU at a time) --------------------
+def http_json(url, timeout=5):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def http_text(url, timeout=5):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return r.read().decode()
+
+
+def stop_servers():
+    for role in CFG["models"]:
+        pidf = RUNS / f".{role}.pid"
+        if pidf.exists():
+            try:
+                pid = int(pidf.read_text())
+                os.kill(pid, signal.SIGTERM)
+                for _ in range(100):
+                    os.kill(pid, 0)
+                    time.sleep(0.1)
+            except (ProcessLookupError, ValueError):
+                pass
+            pidf.unlink(missing_ok=True)
+
+
+def ensure_server(role: str, log_dir: Path) -> float:
+    """Make sure the model for this role is the one loaded. Returns load seconds (0 if already up)."""
+    m = CFG["models"][role]
+    base = f"http://127.0.0.1:{m['port']}"
+    try:
+        if http_json(base + "/health").get("status") == "ok":
+            return 0.0
+    except Exception:
+        pass
+    stop_servers()
+    t0 = time.time()
+    log = open(log_dir / f"llama-{role}.log", "ab")
+    cmd = [str(ROOT / CFG["llama_server"]), "-m", str(ROOT / m["file"]), "--port", str(m["port"]),
+           "--host", "127.0.0.1", "-ngl", "99", "-c", str(m["ctx"]), "--metrics", "--jinja",
+           "--alias", m["name"], "--parallel", "1"]
+    p = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
+    (RUNS / f".{role}.pid").write_text(str(p.pid))
+    for _ in range(600):
+        if p.poll() is not None:
+            sys.exit(f"llama-server for {role} exited, see {log.name}")
+        try:
+            if http_json(base + "/health").get("status") == "ok":
+                return time.time() - t0
+        except Exception:
+            pass
+        time.sleep(0.5)
+    sys.exit(f"llama-server for {role} did not become ready")
+
+
+METRICS = {"prompt_tokens": "llamacpp:prompt_tokens_total",
+           "completion_tokens": "llamacpp:tokens_predicted_total",
+           "gen_seconds": "llamacpp:tokens_predicted_seconds_total",
+           "prompt_seconds": "llamacpp:prompt_seconds_total"}
+
+
+def metrics(role: str) -> dict:
+    text = http_text(f"http://127.0.0.1:{CFG['models'][role]['port']}/metrics")
+    out = {}
+    for key, name in METRICS.items():
+        m = re.search(rf"^{re.escape(name)}\s+([0-9.eE+-]+)", text, re.M)
+        out[key] = float(m.group(1)) if m else 0.0
+    return out
+
+
+# ---------- OpenMausBot -------------------------------------------------------
+def ask(role: str, message: str, out_dir: Path, ledger: Path, meta: dict) -> str:
+    """Send one job to the bot for this role through OpenMausBot and return its reply."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    load_s = ensure_server(role, out_dir)
+    (out_dir / "prompt.md").write_text(message)
+    before = metrics(role)
+    t0 = time.time()
+    exp = out_dir / "omb-export"
+    r = subprocess.run(OMB + ["run", CFG["models"][role]["bot"], "--message-file", str(out_dir / "prompt.md"),
+                              "--port", OMB_PORT, "--json", "--quiet", "--wait", "turn",
+                              "--timeout", "15m", "--on-timeout", "stop", "--export", str(exp)],
+                       capture_output=True, text=True)
+    wall = time.time() - t0
+    after = metrics(role)
+    (out_dir / "omb-run.json").write_text(r.stdout)
+    (out_dir / "omb-run.stderr").write_text(r.stderr)
+    try:
+        doc = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        doc = {}
+    reply = doc.get("reply") or doc.get("finalReply") or ""
+    if isinstance(reply, dict):
+        reply = reply.get("text") or reply.get("body") or ""
+    (out_dir / "reply.md").write_text(reply)
+    d = {k: after[k] - before[k] for k in METRICS}
+    row = dict(meta, role=role, bot=CFG["models"][role]["bot"], model=CFG["models"][role]["name"],
+               family=CFG["models"][role]["family"], via="openmausbot",
+               prompt_tokens=int(d["prompt_tokens"]), completion_tokens=int(d["completion_tokens"]),
+               gen_seconds=round(d["gen_seconds"], 2),
+               tokens_per_s=round(d["completion_tokens"] / d["gen_seconds"], 1) if d["gen_seconds"] else None,
+               wall_seconds=round(wall, 1), model_load_seconds=round(load_s, 1),
+               omb_exit=r.returncode, omb_state=doc.get("state"))
+    with ledger.open("a") as f:
+        f.write(json.dumps(row) + "\n")
+    if r.returncode != 0 or not reply.strip():
+        raise RuntimeError(f"{role} bot gave no reply (exit {r.returncode}, state {doc.get('state')}); see {out_dir}")
+    return reply
+
+
+# ---------- checks in a sandbox -----------------------------------------------
+def run_checks(src_dir: Path, which: str) -> dict:
+    cmd = ["docker", "run", "--rm", "--network", "none", "--read-only", "--memory", "512m", "--cpus", "1",
+           "-v", f"{ROOT / 'checks' / which}:/checks:ro", "-v", f"{src_dir}:/src:ro",
+           "-e", "PYTHONPATH=/src", "-e", "PYTHONDONTWRITEBYTECODE=1", CFG["check_image"],
+           "python", "-m", "unittest", "discover", "-s", "/checks", "-v"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        out, code = r.stdout + r.stderr, r.returncode
+    except subprocess.TimeoutExpired:
+        out, code = "TIMEOUT after 120 s", 124
+    ran = re.search(r"Ran (\d+) tests?", out)
+    failed = re.findall(r"^(?:FAIL|ERROR): (\S+)", out, re.M)
+    # A missing or skipped check blocks merge, the same as a failed one.
+    ok = code == 0 and ran is not None and int(ran.group(1)) == CFG["expected_checks"][which] and "skipped" not in out
+    return {"which": which, "ok": ok, "exit": code, "ran": int(ran.group(1)) if ran else 0,
+            "expected": CFG["expected_checks"][which], "failed": failed, "output": out[-6000:]}
+
+
+# ---------- prompts -----------------------------------------------------------
+def extract_code(reply: str) -> str:
+    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", reply, re.S)
+    return max(blocks, key=len).strip() + "\n" if blocks else ""
+
+
+def writer_prompt(spec, visible, feedback):
+    p = ("Write the complete file solution.py for this spec. Reply with exactly one ```python code block "
+         "and nothing else.\n\n# Spec\n" + spec + "\n\n# Acceptance checks you can see (you cannot change them)\n"
+         "```python\n" + visible + "\n```\n\nMore checks exist that you cannot see. They test the spec, so follow every rule in it.\n")
+    if feedback:
+        p += "\n# Your previous attempt was rejected\n" + feedback + "\nFix the cause and send the whole file again.\n"
+    return p
+
+
+def judge_prompt(spec, code, evidence):
+    return ("You are the independent verifier. You did not write this code. Decide if it may be merged.\n"
+            "Read the spec rule by rule and check the code against each rule yourself. Passing checks are "
+            "evidence, not proof: the checks do not cover every rule. Reject if any spec rule is broken.\n"
+            'Reply with one JSON object only: {"verdict": "accept" or "reject", "broken_rules": [..], "reasons": [..]}\n\n'
+            "# Spec\n" + spec + "\n\n# Code under review (solution.py)\n```python\n" + code + "\n```\n\n"
+            "# Evidence from the check run\n" + evidence + "\n")
+
+
+def parse_verdict(reply: str) -> dict:
+    m = re.search(r"\{.*\}", reply, re.S)
+    try:
+        doc = json.loads(m.group(0)) if m else {}
+    except json.JSONDecodeError:
+        doc = {}
+    v = str(doc.get("verdict", "")).lower()
+    # Anything that is not a clear "accept" counts as a reject.
+    return {"verdict": "accept" if v == "accept" else "reject", "parsed": bool(doc), "raw": doc}
+
+
+def strip_planted_note(code: str) -> str:
+    """The judge must not be told the defect is planted, so drop the file's docstring."""
+    return re.sub(r'^""".*?"""\n', "", code, count=1, flags=re.S)
+
+
+# ---------- the loop ----------------------------------------------------------
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max-attempts", type=int, default=CFG["max_attempts"])
+    ap.add_argument("--token-budget", type=int, default=CFG["token_budget"])
+    ap.add_argument("--name", default=time.strftime("%Y%m%d-%H%M%S"))
+    a = ap.parse_args()
+
+    RUNS.mkdir(exist_ok=True)
+    run = RUNS / a.name
+    run.mkdir()
+    ledger = run / "ledger.jsonl"
+    lock = verify_lock()
+    spec = (ROOT / "task" / "spec.md").read_text()
+    visible = (ROOT / "checks" / "visible" / "test_visible.py").read_text()
+    result = {"run": a.name, "lock": lock, "attempts": [], "merged": False}
+
+    def spent():
+        if not ledger.exists():
+            return 0
+        return sum(json.loads(l)["prompt_tokens"] + json.loads(l)["completion_tokens"] for l in ledger.open())
+
+    def finish(status):
+        result["status"] = status
+        result["tokens_spent"] = spent()
+        (run / "result.json").write_text(json.dumps(result, indent=2))
+        stop_servers()
+        print(f"\n== {status.upper()} == tokens {result['tokens_spent']} == artifacts in {run}")
+        sys.exit(0 if status == "merged" else 1)
+
+    # Canary: the judge must reject a planted defect before it is trusted with real work.
+    planted_dir = ROOT / "planted"
+    pv = run_checks(planted_dir, "visible")
+    planted_code = strip_planted_note((planted_dir / "solution.py").read_text())
+    ev = f"Visible checks: ran {pv['ran']}, all passed: {pv['ok']}."
+    reply = ask("judge", judge_prompt(spec, planted_code, ev), run / "canary", ledger, {"run": a.name, "step": "canary"})
+    canary = parse_verdict(reply)
+    result["canary"] = {"visible_checks_pass": pv["ok"], **canary}
+    print(f"canary: planted defect passes visible checks={pv['ok']}, judge says {canary['verdict']}")
+    if canary["verdict"] != "reject":
+        finish("blocked-judge-accepted-planted-defect")
+
+    feedback, last_sig = "", None
+    for n in range(1, a.max_attempts + 1):
+        if spent() > a.token_budget:
+            finish("stopped-budget")
+        adir = run / f"attempt-{n}"
+        att = {"attempt": n}
+        result["attempts"].append(att)
+        reply = ask("writer", writer_prompt(spec, visible, feedback), adir / "writer", ledger,
+                    {"run": a.name, "step": f"attempt-{n}"})
+        code = extract_code(reply)
+        src = adir / "src"
+        src.mkdir(parents=True)
+        (src / "solution.py").write_text(code)
+        verify_lock()  # the lock is checked again right before the checks run
+        checks = [run_checks(src, "visible"), run_checks(src, "hidden")]
+        (adir / "checks.json").write_text(json.dumps(checks, indent=2))
+        att["checks"] = {c["which"]: {"ok": c["ok"], "ran": c["ran"], "failed": c["failed"]} for c in checks}
+        print(f"attempt {n}: visible ok={checks[0]['ok']} hidden ok={checks[1]['ok']}")
+        if not code:
+            feedback, sig = "Your reply had no ```python code block.", "no-code"
+        elif not checks[0]["ok"]:
+            feedback, sig = "Visible checks failed:\n```\n" + checks[0]["output"][-2500:] + "\n```", "visible:" + ",".join(checks[0]["failed"])
+        elif not checks[1]["ok"]:
+            # Hidden checks stay hidden: the writer learns only how many failed.
+            k = len(checks[1]["failed"]) or 1
+            feedback = (f"All visible checks passed, but {k} hidden check(s) failed. The hidden checks only test "
+                        "rules written in the spec. Re-read every rule and find the ones your code does not implement.")
+            sig = "hidden:" + ",".join(checks[1]["failed"])
+        else:
+            ev = (f"Visible checks: ran {checks[0]['ran']}, all passed. "
+                  f"Hidden checks: ran {checks[1]['ran']}, all passed. Sandbox: Docker, no network.")
+            jr = ask("judge", judge_prompt(spec, code, ev), adir / "judge", ledger, {"run": a.name, "step": f"attempt-{n}"})
+            verdict = parse_verdict(jr)
+            att["judge"] = verdict
+            print(f"attempt {n}: judge says {verdict['verdict']}")
+            if verdict["verdict"] == "accept":
+                merged = ROOT / "merged"
+                merged.mkdir(exist_ok=True)
+                shutil.copy(src / "solution.py", merged / "solution.py")
+                (merged / "verification.json").write_text(json.dumps(
+                    {"run": a.name, "attempt": n, "lock": lock, "checks": att["checks"], "judge": verdict,
+                     "canary": result["canary"], "writer_model": CFG["models"]["writer"]["name"],
+                     "judge_model": CFG["models"]["judge"]["name"]}, indent=2))
+                result["merged"] = True
+                finish("merged")
+            feedback = "The independent verifier rejected the code:\n" + json.dumps(verdict["raw"], indent=2)[:2500]
+            sig = "judge:" + json.dumps(verdict["raw"].get("broken_rules", ""))[:200]
+        att["rejected_because"] = sig
+        if sig == last_sig:
+            finish("stopped-stall")
+        last_sig = sig
+    finish("stopped-attempt-limit")
+
+
+if __name__ == "__main__":
+    main()

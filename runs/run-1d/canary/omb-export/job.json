@@ -1,0 +1,50 @@
+{
+  "threadId": "6599b130-8bf3-4a45-ad3d-26f3c5e6ab0e",
+  "scope": "job",
+  "since": 1795864432442,
+  "now": 1795864436385,
+  "state": "completed",
+  "reason": "Judge finished",
+  "version": "yDDNLBsI4nyRkMcb",
+  "conversation": {
+    "kind": "bot",
+    "busy": false,
+    "activity": "idle",
+    "queued": 0
+  },
+  "roots": [
+    "61592d09-3275-46c8-8bd5-51356e2da4b6"
+  ],
+  "nodes": [
+    {
+      "id": "61592d09-3275-46c8-8bd5-51356e2da4b6",
+      "rootId": "61592d09-3275-46c8-8bd5-51356e2da4b6",
+      "depth": 0,
+      "botId": "954c2560-e6ee-471b-b34e-9ce1a9525a7d",
+      "botName": "Judge",
+      "threadId": "6599b130-8bf3-4a45-ad3d-26f3c5e6ab0e",
+      "threadTitle": "You are the independent verifier. You did not write this code. Decide if it may",
+      "status": "completed",
+      "outcome": "done",
+      "mode": "work",
+      "reply": "resume",
+      "awaited": true,
+      "createdAt": 1795864432447,
+      "startedAt": 1795864432447,
+      "finishedAt": 1795864436218,
+      "executions": 1,
+      "result": "I will verify the code against the spec and deliver a JSON object with the verdict and any broken rules and reasons. This will take a few seconds.\n```json\n{\n  \"verdict\": \"accept\",\n  \"broken_rules\": [],\n  \"reasons\": []\n}\n```\nI checked the code against the spec, rule by rule. All checks passed, so I consider the code acceptable."
+    }
+  ],
+  "hidden": 0,
+  "counts": {
+    "queued": 0,
+    "running": 0,
+    "waiting": 0,
+    "needsInput": 0,
+    "completed": 1,
+    "failed": 0,
+    "cancelled": 0
+  },
+  "needsInput": []
+}

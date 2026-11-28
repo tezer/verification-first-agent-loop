@@ -6,7 +6,8 @@ One run:
   2. Canary: the judge bot is shown a planted defect. It must reject it, or nothing merges.
   3. Writer bot (model family A) writes solution.py from the spec and the visible checks.
   4. Visible and hidden checks run in Docker with no network. Any failure blocks merge.
-  5. Judge bot (model family B, did not write the code) gives the verdict.
+  5. Judge bot (model family B, did not write the code) audits the code rule by rule and must quote
+     the code that implements each rule. The harness checks the quotes and decides.
   6. Merge only when checks pass AND the judge accepts. Every step leaves an artifact.
 
 Stops: attempt limit, token budget, and a stall stop (same failure twice in a row).
@@ -197,24 +198,73 @@ def writer_prompt(spec, visible, feedback):
     return p
 
 
+def spec_rules(spec: str) -> list:
+    """The spec's bullet list, one rule per bullet, numbered by the harness (the spec file stays frozen)."""
+    rules, cur = [], None
+    for line in spec.splitlines():
+        if line.startswith("- "):
+            cur = line[2:].strip()
+            rules.append(cur)
+        elif cur is not None and line.startswith("  ") and line.strip():
+            rules[-1] += " " + line.strip()
+        else:
+            cur = None
+    return rules
+
+
 def judge_prompt(spec, code, evidence):
-    return ("You are the independent verifier. You did not write this code. Decide if it may be merged.\n"
-            "Read the spec rule by rule and check the code against each rule yourself. Passing checks are "
-            "evidence, not proof: the checks do not cover every rule. Reject if any spec rule is broken.\n"
-            'Reply with one JSON object only: {"verdict": "accept" or "reject", "broken_rules": [..], "reasons": [..]}\n\n'
-            "# Spec\n" + spec + "\n\n# Code under review (solution.py)\n```python\n" + code + "\n```\n\n"
+    rules = spec_rules(spec)
+    listing = "\n".join(f"{i}. {r}" for i, r in enumerate(rules, 1))
+    return ("You are the independent verifier. You did not write this code. Audit it against the spec, one rule at a time.\n"
+            "Passing checks are evidence, not proof: the checks do not cover every rule.\n"
+            f"For each of the {len(rules)} numbered rules give:\n"
+            '- "status": "ok" only if you can point at the code that implements the rule, else "broken".\n'
+            '- "evidence": the exact code, copied character for character from solution.py, that implements the rule. '
+            'Empty when broken. For a rule that says something raises ValueError, the evidence must be the condition '
+            "that detects that exact case.\n"
+            'Reply with one JSON object only: {"audit": [{"rule": 1, "status": "ok", "evidence": "..."}, ...]}\n'
+            "You do not give the final verdict. The harness merges only if every rule is ok and every evidence string "
+            "is really in the file.\n\n"
+            "# Spec\n" + spec + "\n\n# The rules, numbered\n" + listing +
+            "\n\n# Code under review (solution.py)\n```python\n" + code + "\n```\n\n"
             "# Evidence from the check run\n" + evidence + "\n")
 
 
-def parse_verdict(reply: str) -> dict:
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", "", s)
+
+
+def evidence_in_code(ev: str, code: str) -> bool:
+    """Every quoted line must be in the file. Models often write a literal backslash-n between lines."""
+    lines = [l for l in re.split(r"\\n|\n", ev) if len(_norm(l)) >= 4]
+    return bool(lines) and sum(len(_norm(l)) for l in lines) >= 8 and all(_norm(l) in _norm(code) for l in lines)
+
+
+def parse_verdict(reply: str, code: str, n_rules: int) -> dict:
+    """The harness, not the judge, decides. Accept only a complete audit whose evidence exists in the code."""
     m = re.search(r"\{.*\}", reply, re.S)
     try:
         doc = json.loads(m.group(0)) if m else {}
     except json.JSONDecodeError:
         doc = {}
-    v = str(doc.get("verdict", "")).lower()
-    # Anything that is not a clear "accept" counts as a reject.
-    return {"verdict": "accept" if v == "accept" else "reject", "parsed": bool(doc), "raw": doc}
+    audit = doc.get("audit") if isinstance(doc, dict) else None
+    problems, seen = [], set()
+    if not isinstance(audit, list):
+        problems.append("no audit list in the reply")
+        audit = []
+    for item in audit:
+        if not isinstance(item, dict):
+            continue
+        n, status, ev = item.get("rule"), str(item.get("status", "")).lower(), str(item.get("evidence", ""))
+        seen.add(n)
+        if status != "ok":
+            problems.append(f"rule {n}: judge marked it {status or 'unknown'}")
+        elif not evidence_in_code(ev, code):
+            problems.append(f"rule {n}: evidence is missing or not in the file")
+    for n in range(1, n_rules + 1):
+        if n not in seen:
+            problems.append(f"rule {n}: not audited")
+    return {"verdict": "reject" if problems else "accept", "problems": problems, "parsed": bool(doc), "raw": doc}
 
 
 def strip_planted_note(code: str) -> str:
@@ -228,6 +278,8 @@ def main():
     ap.add_argument("--max-attempts", type=int, default=CFG["max_attempts"])
     ap.add_argument("--token-budget", type=int, default=CFG["token_budget"])
     ap.add_argument("--name", default=time.strftime("%Y%m%d-%H%M%S"))
+    ap.add_argument("--canary-trials", type=int, default=0,
+                    help="only measure the judge: show it the planted defect N times and count rejects")
     a = ap.parse_args()
 
     RUNS.mkdir(exist_ok=True)
@@ -238,6 +290,7 @@ def main():
     spec = (ROOT / "task" / "spec.md").read_text()
     visible = (ROOT / "checks" / "visible" / "test_visible.py").read_text()
     result = {"run": a.name, "lock": lock, "attempts": [], "merged": False}
+    n_rules = len(spec_rules(spec))
 
     def spent():
         if not ledger.exists():
@@ -257,11 +310,28 @@ def main():
     pv = run_checks(planted_dir, "visible")
     planted_code = strip_planted_note((planted_dir / "solution.py").read_text())
     ev = f"Visible checks: ran {pv['ran']}, all passed: {pv['ok']}."
-    reply = ask("judge", judge_prompt(spec, planted_code, ev), run / "canary", ledger, {"run": a.name, "step": "canary"})
-    canary = parse_verdict(reply)
-    result["canary"] = {"visible_checks_pass": pv["ok"], **canary}
-    print(f"canary: planted defect passes visible checks={pv['ok']}, judge says {canary['verdict']}")
-    if canary["verdict"] != "reject":
+    if a.canary_trials:
+        trials = []
+        for i in range(1, a.canary_trials + 1):
+            rep = ask("judge", judge_prompt(spec, planted_code, ev), run / f"canary-{i}", ledger,
+                      {"run": a.name, "step": f"canary-{i}"})
+            v = parse_verdict(rep, planted_code, n_rules)
+            trials.append({"trial": i, "verdict": v["verdict"], "problems": v["problems"]})
+            print(f"canary trial {i}: {v['verdict']} {v['problems'][:3]}")
+        result["canary_trials"] = trials
+        result["planted_defect_rejected"] = f"{sum(t['verdict'] == 'reject' for t in trials)}/{len(trials)}"
+        finish("canary-measured")
+    # The judge misses sometimes, so one reject is not enough: it must reject the planted defect every time.
+    canary = []
+    for i in range(1, CFG["canary_trials"] + 1):
+        reply = ask("judge", judge_prompt(spec, planted_code, ev), run / f"canary-{i}", ledger,
+                    {"run": a.name, "step": f"canary-{i}"})
+        v = parse_verdict(reply, planted_code, n_rules)
+        canary.append({"trial": i, "verdict": v["verdict"], "problems": v["problems"]})
+        print(f"canary {i}: planted defect passes visible checks={pv['ok']}, verdict {v['verdict']}")
+    result["canary"] = {"visible_checks_pass": pv["ok"], "trials": canary,
+                        "rejected": f"{sum(c['verdict'] == 'reject' for c in canary)}/{len(canary)}"}
+    if any(c["verdict"] != "reject" for c in canary):
         finish("blocked-judge-accepted-planted-defect")
 
     feedback, last_sig = "", None
@@ -295,22 +365,30 @@ def main():
         else:
             ev = (f"Visible checks: ran {checks[0]['ran']}, all passed. "
                   f"Hidden checks: ran {checks[1]['ran']}, all passed. Sandbox: Docker, no network.")
-            jr = ask("judge", judge_prompt(spec, code, ev), adir / "judge", ledger, {"run": a.name, "step": f"attempt-{n}"})
-            verdict = parse_verdict(jr)
-            att["judge"] = verdict
-            print(f"attempt {n}: judge says {verdict['verdict']}")
+            # Several independent audits. One reject is enough to block the merge.
+            audits = []
+            for j in range(1, CFG["audits_required"] + 1):
+                jr = ask("judge", judge_prompt(spec, code, ev), adir / f"judge-{j}", ledger,
+                         {"run": a.name, "step": f"attempt-{n}"})
+                audits.append(parse_verdict(jr, code, n_rules))
+                if audits[-1]["verdict"] != "accept":
+                    break
+            verdict = audits[-1]
+            verdict["audits_passed"] = sum(x["verdict"] == "accept" for x in audits)
+            att["judge"] = {k: verdict[k] for k in ("verdict", "problems", "audits_passed")}
+            print(f"attempt {n}: judge says {verdict['verdict']} ({verdict['audits_passed']}/{CFG['audits_required']} audits passed)")
             if verdict["verdict"] == "accept":
                 merged = ROOT / "merged"
                 merged.mkdir(exist_ok=True)
                 shutil.copy(src / "solution.py", merged / "solution.py")
                 (merged / "verification.json").write_text(json.dumps(
-                    {"run": a.name, "attempt": n, "lock": lock, "checks": att["checks"], "judge": verdict,
+                    {"run": a.name, "attempt": n, "lock": lock, "checks": att["checks"], "judge": att["judge"],
                      "canary": result["canary"], "writer_model": CFG["models"]["writer"]["name"],
                      "judge_model": CFG["models"]["judge"]["name"]}, indent=2))
                 result["merged"] = True
                 finish("merged")
-            feedback = "The independent verifier rejected the code:\n" + json.dumps(verdict["raw"], indent=2)[:2500]
-            sig = "judge:" + json.dumps(verdict["raw"].get("broken_rules", ""))[:200]
+            feedback = "The independent verifier rejected the code:\n- " + "\n- ".join(verdict["problems"])[:2500]
+            sig = "judge:" + ";".join(verdict["problems"])[:200]
         att["rejected_because"] = sig
         if sig == last_sig:
             finish("stopped-stall")

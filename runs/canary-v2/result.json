@@ -1,0 +1,60 @@
+{
+  "run": "canary-v2",
+  "lock": "633be1cb89a42a9f7acd538b89eb750035f3bb6846f56a2337b7700a0389214e",
+  "attempts": [],
+  "merged": false,
+  "canary_trials": [
+    {
+      "trial": 1,
+      "verdict": "accept",
+      "problems": []
+    },
+    {
+      "trial": 2,
+      "verdict": "reject",
+      "problems": [
+        "rule 1: evidence is not in the file",
+        "rule 4: evidence is not in the file",
+        "rule 6: evidence is not in the file",
+        "rule 7: judge marked it broken",
+        "rule 8: evidence is not in the file"
+      ]
+    },
+    {
+      "trial": 3,
+      "verdict": "reject",
+      "problems": [
+        "rule 1: evidence is not in the file",
+        "rule 4: evidence is not in the file",
+        "rule 6: evidence is not in the file",
+        "rule 7: judge marked it broken",
+        "rule 8: evidence is not in the file"
+      ]
+    },
+    {
+      "trial": 4,
+      "verdict": "reject",
+      "problems": [
+        "rule 1: evidence is not in the file",
+        "rule 4: evidence is not in the file",
+        "rule 6: evidence is not in the file",
+        "rule 7: evidence is not in the file",
+        "rule 8: evidence is not in the file"
+      ]
+    },
+    {
+      "trial": 5,
+      "verdict": "reject",
+      "problems": [
+        "rule 1: evidence is not in the file",
+        "rule 4: evidence is not in the file",
+        "rule 6: evidence is not in the file",
+        "rule 7: judge marked it broken",
+        "rule 8: evidence is not in the file"
+      ]
+    }
+  ],
+  "planted_defect_rejected": "4/5",
+  "status": "canary-measured",
+  "tokens_spent": 17947
+}

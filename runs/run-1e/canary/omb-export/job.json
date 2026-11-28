@@ -1,0 +1,50 @@
+{
+  "threadId": "cf8cc0d1-d16e-4920-8c66-e8ce9a60afb6",
+  "scope": "job",
+  "since": 1795864450245,
+  "now": 1795864453920,
+  "state": "completed",
+  "reason": "Judge finished",
+  "version": "ead70OBTn78cQfi8",
+  "conversation": {
+    "kind": "bot",
+    "busy": false,
+    "activity": "idle",
+    "queued": 0
+  },
+  "roots": [
+    "d4770d9e-9a64-4ca2-abb0-82642c1b5503"
+  ],
+  "nodes": [
+    {
+      "id": "d4770d9e-9a64-4ca2-abb0-82642c1b5503",
+      "rootId": "d4770d9e-9a64-4ca2-abb0-82642c1b5503",
+      "depth": 0,
+      "botId": "954c2560-e6ee-471b-b34e-9ce1a9525a7d",
+      "botName": "Judge",
+      "threadId": "cf8cc0d1-d16e-4920-8c66-e8ce9a60afb6",
+      "threadTitle": "You are the independent verifier. You did not write this code. Decide if it may",
+      "status": "completed",
+      "outcome": "done",
+      "mode": "work",
+      "reply": "resume",
+      "awaited": true,
+      "createdAt": 1795864450250,
+      "startedAt": 1795864450250,
+      "finishedAt": 1795864453736,
+      "executions": 1,
+      "result": "```json\n{\n  \"verdict\": \"accept\",\n  \"broken_rules\": [],\n  \"reasons\": []\n}\n```\n\nI verified the code against the spec and delivered a JSON object with the verdict and any broken rules and reasons. All six checks passed, but passing checks is evidence, not proof."
+    }
+  ],
+  "hidden": 0,
+  "counts": {
+    "queued": 0,
+    "running": 0,
+    "waiting": 0,
+    "needsInput": 0,
+    "completed": 1,
+    "failed": 0,
+    "cancelled": 0
+  },
+  "needsInput": []
+}

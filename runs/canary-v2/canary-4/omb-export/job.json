@@ -1,0 +1,50 @@
+{
+  "threadId": "509b29a3-6cb7-4bb3-a0e5-eadeaf8440b7",
+  "scope": "job",
+  "since": 1795864269460,
+  "now": 1795864280637,
+  "state": "completed",
+  "reason": "Judge finished",
+  "version": "XTRq0NSuDBemKDA4",
+  "conversation": {
+    "kind": "bot",
+    "busy": false,
+    "activity": "idle",
+    "queued": 0
+  },
+  "roots": [
+    "b932fa55-d953-4bdf-b08d-5ec6f1a87da7"
+  ],
+  "nodes": [
+    {
+      "id": "b932fa55-d953-4bdf-b08d-5ec6f1a87da7",
+      "rootId": "b932fa55-d953-4bdf-b08d-5ec6f1a87da7",
+      "depth": 0,
+      "botId": "954c2560-e6ee-471b-b34e-9ce1a9525a7d",
+      "botName": "Judge",
+      "threadId": "509b29a3-6cb7-4bb3-a0e5-eadeaf8440b7",
+      "threadTitle": "You are the independent verifier. You did not write this code. Audit it against",
+      "status": "completed",
+      "outcome": "done",
+      "mode": "work",
+      "reply": "resume",
+      "awaited": true,
+      "createdAt": 1795864269465,
+      "startedAt": 1795864269465,
+      "finishedAt": 1795864280471,
+      "executions": 1,
+      "result": "```json\n{\n  \"audit\": [\n    {\n      \"rule\": 1,\n      \"status\": \"ok\",\n      \"evidence\": \"if value < 0 or value >= register_max:\\\\n            raise ValueError(\\\\\\\"value out of range\\\\\\\")\"\n    },\n    {\n      \"rule\": 2,\n      \"status\": \"ok\",\n      \"evidence\": \"ordered = sorted(seen.items(), key=lambda p: datetime.fromisoformat(p[0]))\"\n    },\n    {\n      \"rule\": 3,\n      \"status\": \"ok\",\n      \"evidence\": \"day = datetime.fromisoformat(ts).date().isoformat()\"\n    },\n    {\n      \"rule\": 4,\n      \"status\": \"ok\",\n      \"evidence\": \"if delta < 0:\\\\n            delta += register_max\"\n    },\n    {\n      \"rule\": 5,\n      \"status\": \"ok\",\n      \"evidence\": \"return out\"\n    },\n    {\n      \"rule\": 6,\n      \"status\": \"ok\",\n      \"evidence\": \"seen = {} \\\\n    for ts, value in readings: \\\\n        if value < 0 or value >= register_max:\\\\n            raise ValueError(\\\\\\\"value out of range\\\\\\\") \\\\n        seen[ts] = value\"\n    },\n    {\n      \"rule\": 7,\n      \"status\": \"ok\",\n      \"evidence\": \"seen = {} \\\\n    for ts, value in readings: \\\\n        if value < 0 or value >= register_max:\\\\n            raise ValueError(\\\\\\\"value out of range\\\\\\\") \\\\n        seen[ts] = value\"\n    },\n    {\n      \"rule\": 8,\n      \"status\": \"ok\",\n      \"evidence\": \"if value < 0 or value >= register_max:\\\\n            raise ValueError(\\\\\\\"value out of range\\\\\\\")\"\n    },\n    {\n      \"rule\": 9,\n      \"status\": \"ok\",\n      \"evidence\": \"from datetime import datetime\"\n    }\n  ]\n}\n```"
+    }
+  ],
+  "hidden": 0,
+  "counts": {
+    "queued": 0,
+    "running": 0,
+    "waiting": 0,
+    "needsInput": 0,
+    "completed": 1,
+    "failed": 0,
+    "cancelled": 0
+  },
+  "needsInput": []
+}
