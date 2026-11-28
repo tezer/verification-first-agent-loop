@@ -1,0 +1,23 @@
+[
+  {
+    "which": "visible",
+    "ok": true,
+    "exit": 0,
+    "ran": 6,
+    "expected": 6,
+    "failed": [],
+    "output": "test_fewer_than_two (test_visible.Visible.test_fewer_than_two) ... ok\ntest_interval_goes_to_later_date (test_visible.Visible.test_interval_goes_to_later_date) ... ok\ntest_negative_value (test_visible.Visible.test_negative_value) ... ok\ntest_rollover (test_visible.Visible.test_rollover) ... ok\ntest_two_readings_same_day (test_visible.Visible.test_two_readings_same_day) ... ok\ntest_unsorted_input (test_visible.Visible.test_unsorted_input) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+  },
+  {
+    "which": "hidden",
+    "ok": false,
+    "exit": 1,
+    "ran": 6,
+    "expected": 6,
+    "failed": [
+      "test_duplicate_conflict_raises",
+      "test_zero_use_interval_is_kept"
+    ],
+    "output": "test_custom_register_max_rollover (test_hidden.Hidden.test_custom_register_max_rollover) ... ok\ntest_duplicate_conflict_raises (test_hidden.Hidden.test_duplicate_conflict_raises) ... FAIL\ntest_duplicate_same_value_is_one_reading (test_hidden.Hidden.test_duplicate_same_value_is_one_reading) ... ok\ntest_three_days_and_int_values (test_hidden.Hidden.test_three_days_and_int_values) ... ok\ntest_value_equal_to_register_max_rejected (test_hidden.Hidden.test_value_equal_to_register_max_rejected) ... ok\ntest_zero_use_interval_is_kept (test_hidden.Hidden.test_zero_use_interval_is_kept) ... FAIL\n\n======================================================================\nFAIL: test_duplicate_conflict_raises (test_hidden.Hidden.test_duplicate_conflict_raises)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_hidden.py\", line 22, in test_duplicate_conflict_raises\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_zero_use_interval_is_kept (test_hidden.Hidden.test_zero_use_interval_is_kept)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_hidden.py\", line 35, in test_zero_use_interval_is_kept\n    self.assertEqual(daily_energy(r), {\"2026-03-01\": 0})\nAssertionError: {} != {'2026-03-01': 0}\n- {}\n+ {'2026-03-01': 0}\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=2)\n"
+  }
+]

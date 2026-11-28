@@ -189,12 +189,16 @@ def extract_code(reply: str) -> str:
     return max(blocks, key=len).strip() + "\n" if blocks else ""
 
 
-def writer_prompt(spec, visible, feedback):
+def writer_prompt(spec, visible, feedback, prev_code=""):
     p = ("Write the complete file solution.py for this spec. Reply with exactly one ```python code block "
          "and nothing else.\n\n# Spec\n" + spec + "\n\n# Acceptance checks you can see (you cannot change them)\n"
          "```python\n" + visible + "\n```\n\nMore checks exist that you cannot see. They test the spec, so follow every rule in it.\n")
     if feedback:
-        p += "\n# Your previous attempt was rejected\n" + feedback + "\nFix the cause and send the whole file again.\n"
+        # Each attempt is a new conversation, so the writer must be shown the code it is being asked to fix.
+        if prev_code:
+            p += "\n# Your previous attempt\n```python\n" + prev_code + "\n```\n"
+        p += ("\n# Why it was rejected\n" + feedback + "\nFind the exact line that causes this, fix the cause, "
+              "and send the whole file again.\n")
     return p
 
 
@@ -334,16 +338,16 @@ def main():
     if any(c["verdict"] != "reject" for c in canary):
         finish("blocked-judge-accepted-planted-defect")
 
-    feedback, last_sig = "", None
+    feedback, last_sig, prev_code = "", None, ""
     for n in range(1, a.max_attempts + 1):
         if spent() > a.token_budget:
             finish("stopped-budget")
         adir = run / f"attempt-{n}"
         att = {"attempt": n}
         result["attempts"].append(att)
-        reply = ask("writer", writer_prompt(spec, visible, feedback), adir / "writer", ledger,
+        reply = ask("writer", writer_prompt(spec, visible, feedback, prev_code), adir / "writer", ledger,
                     {"run": a.name, "step": f"attempt-{n}"})
-        code = extract_code(reply)
+        code = prev_code = extract_code(reply)
         src = adir / "src"
         src.mkdir(parents=True)
         (src / "solution.py").write_text(code)

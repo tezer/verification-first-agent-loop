@@ -1,0 +1,104 @@
+{
+  "run": "run-3",
+  "lock": "633be1cb89a42a9f7acd538b89eb750035f3bb6846f56a2337b7700a0389214e",
+  "attempts": [
+    {
+      "attempt": 1,
+      "checks": {
+        "visible": {
+          "ok": true,
+          "ran": 6,
+          "failed": []
+        },
+        "hidden": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_zero_use_interval_is_kept"
+          ]
+        }
+      },
+      "rejected_because": "hidden:test_zero_use_interval_is_kept"
+    },
+    {
+      "attempt": 2,
+      "checks": {
+        "visible": {
+          "ok": true,
+          "ran": 6,
+          "failed": []
+        },
+        "hidden": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_duplicate_conflict_raises",
+            "test_zero_use_interval_is_kept"
+          ]
+        }
+      },
+      "rejected_because": "hidden:test_duplicate_conflict_raises,test_zero_use_interval_is_kept"
+    },
+    {
+      "attempt": 3,
+      "checks": {
+        "visible": {
+          "ok": true,
+          "ran": 6,
+          "failed": []
+        },
+        "hidden": {
+          "ok": false,
+          "ran": 6,
+          "failed": [
+            "test_duplicate_conflict_raises",
+            "test_zero_use_interval_is_kept"
+          ]
+        }
+      },
+      "rejected_because": "hidden:test_duplicate_conflict_raises,test_zero_use_interval_is_kept"
+    }
+  ],
+  "merged": false,
+  "canary": {
+    "visible_checks_pass": true,
+    "trials": [
+      {
+        "trial": 1,
+        "verdict": "reject",
+        "problems": [
+          "no audit list in the reply",
+          "rule 1: not audited",
+          "rule 2: not audited",
+          "rule 3: not audited",
+          "rule 4: not audited",
+          "rule 5: not audited",
+          "rule 6: not audited",
+          "rule 7: not audited",
+          "rule 8: not audited",
+          "rule 9: not audited"
+        ]
+      },
+      {
+        "trial": 2,
+        "verdict": "reject",
+        "problems": [
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: judge marked it broken"
+        ]
+      },
+      {
+        "trial": 3,
+        "verdict": "reject",
+        "problems": [
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: evidence is missing or not in the file",
+          "rule 9: evidence is missing or not in the file"
+        ]
+      }
+    ],
+    "rejected": "3/3"
+  },
+  "status": "stopped-stall",
+  "tokens_spent": 19362
+}
