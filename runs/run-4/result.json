@@ -1,0 +1,36 @@
+{
+  "run": "run-4",
+  "lock": "633be1cb89a42a9f7acd538b89eb750035f3bb6846f56a2337b7700a0389214e",
+  "attempts": [],
+  "merged": false,
+  "canary": {
+    "visible_checks_pass": true,
+    "trials": [
+      {
+        "trial": 1,
+        "verdict": "reject",
+        "problems": [
+          "rule 7: evidence is missing or not in the file",
+          "rule 9: evidence is missing or not in the file"
+        ]
+      },
+      {
+        "trial": 2,
+        "verdict": "accept",
+        "problems": []
+      },
+      {
+        "trial": 3,
+        "verdict": "reject",
+        "problems": [
+          "rule 1: evidence is missing or not in the file",
+          "rule 6: evidence is missing or not in the file",
+          "rule 8: evidence is missing or not in the file"
+        ]
+      }
+    ],
+    "rejected": "2/3"
+  },
+  "status": "blocked-judge-accepted-planted-defect",
+  "tokens_spent": 11129
+}

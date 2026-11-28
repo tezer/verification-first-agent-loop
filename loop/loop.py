@@ -10,7 +10,7 @@ One run:
      the code that implements each rule. The harness checks the quotes and decides.
   6. Merge only when checks pass AND the judge accepts. Every step leaves an artifact.
 
-Stops: attempt limit, token budget, and a stall stop (same failure twice in a row).
+Stops: attempt limit, token budget, and a stall stop (the same failure several times in a row).
 Standard library only.
 """
 import argparse
@@ -338,7 +338,7 @@ def main():
     if any(c["verdict"] != "reject" for c in canary):
         finish("blocked-judge-accepted-planted-defect")
 
-    feedback, last_sig, prev_code = "", None, ""
+    feedback, last_sig, prev_code, same = "", None, "", 0
     for n in range(1, a.max_attempts + 1):
         if spent() > a.token_budget:
             finish("stopped-budget")
@@ -361,10 +361,23 @@ def main():
         elif not checks[0]["ok"]:
             feedback, sig = "Visible checks failed:\n```\n" + checks[0]["output"][-2500:] + "\n```", "visible:" + ",".join(checks[0]["failed"])
         elif not checks[1]["ok"]:
-            # Hidden checks stay hidden: the writer learns only how many failed.
+            # Hidden checks stay hidden: the writer learns only how many failed. To give it something to
+            # act on without leaking them, the judge audits the code and its findings go back, rule text included.
             k = len(checks[1]["failed"]) or 1
             feedback = (f"All visible checks passed, but {k} hidden check(s) failed. The hidden checks only test "
-                        "rules written in the spec. Re-read every rule and find the ones your code does not implement.")
+                        "rules written in the spec.")
+            ev = f"Visible checks: all passed. Hidden checks: {k} failed. Some spec rule is broken; find which."
+            jr = ask("judge", judge_prompt(spec, code, ev), adir / "judge-hint", ledger,
+                     {"run": a.name, "step": f"attempt-{n}"})
+            hint = parse_verdict(jr, code, n_rules)
+            att["judge_hint"] = hint["problems"]
+            rules = spec_rules(spec)
+            nums = sorted({int(m) for pr in hint["problems"] for m in re.findall(r"^rule (\d+):", pr) if int(m) <= len(rules)})
+            if nums:
+                feedback += (" An independent reviewer suspects these rules are not implemented correctly:\n"
+                             + "\n".join(f"- Rule {i}: {rules[i - 1]}" for i in nums))
+            else:
+                feedback += " Re-read every rule and find the ones your code does not implement."
             sig = "hidden:" + ",".join(checks[1]["failed"])
         else:
             ev = (f"Visible checks: ran {checks[0]['ran']}, all passed. "
@@ -394,7 +407,8 @@ def main():
             feedback = "The independent verifier rejected the code:\n- " + "\n- ".join(verdict["problems"])[:2500]
             sig = "judge:" + ";".join(verdict["problems"])[:200]
         att["rejected_because"] = sig
-        if sig == last_sig:
+        same = same + 1 if sig == last_sig else 1
+        if same >= CFG["stall_after_same_failure"]:
             finish("stopped-stall")
         last_sig = sig
     finish("stopped-attempt-limit")

@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "out": "/home/taras/Work/agent-loop-demo/runs/run-5/canary-2/omb-export",
+  "exportedAt": "2026-11-28T11:24:22.633Z",
+  "server": "http://127.0.0.1:18799",
+  "threadId": "650b7038-af90-4307-9f27-4bff17296a02",
+  "state": "completed",
+  "reason": "Judge finished",
+  "transcripts": [
+    {
+      "threadId": "650b7038-af90-4307-9f27-4bff17296a02",
+      "label": "conversation",
+      "file": "transcripts/conversation-650b7038.json",
+      "messages": 3
+    }
+  ],
+  "files": [],
+  "screens": [],
+  "skipped": [],
+  "bytes": 0
+}

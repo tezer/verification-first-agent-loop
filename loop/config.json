@@ -6,8 +6,8 @@
     "visible": 6,
     "hidden": 6
   },
-  "max_attempts": 4,
-  "token_budget": 120000,
+  "max_attempts": 5,
+  "token_budget": 150000,
   "models": {
     "writer": {
       "bot": "Writer",
@@ -27,5 +27,6 @@
     }
   },
   "canary_trials": 3,
-  "audits_required": 2
+  "audits_required": 2,
+  "stall_after_same_failure": 3
 }

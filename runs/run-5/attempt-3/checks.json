@@ -1,0 +1,24 @@
+[
+  {
+    "which": "visible",
+    "ok": false,
+    "exit": 1,
+    "ran": 6,
+    "expected": 6,
+    "failed": [
+      "test_negative_value"
+    ],
+    "output": "test_fewer_than_two (test_visible.Visible.test_fewer_than_two) ... ok\ntest_interval_goes_to_later_date (test_visible.Visible.test_interval_goes_to_later_date) ... ok\ntest_negative_value (test_visible.Visible.test_negative_value) ... FAIL\ntest_rollover (test_visible.Visible.test_rollover) ... ok\ntest_two_readings_same_day (test_visible.Visible.test_two_readings_same_day) ... ok\ntest_unsorted_input (test_visible.Visible.test_unsorted_input) ... ok\n\n======================================================================\nFAIL: test_negative_value (test_visible.Visible.test_negative_value)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_visible.py\", line 28, in test_negative_value\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "which": "hidden",
+    "ok": false,
+    "exit": 1,
+    "ran": 6,
+    "expected": 6,
+    "failed": [
+      "test_value_equal_to_register_max_rejected"
+    ],
+    "output": "test_custom_register_max_rollover (test_hidden.Hidden.test_custom_register_max_rollover) ... ok\ntest_duplicate_conflict_raises (test_hidden.Hidden.test_duplicate_conflict_raises) ... ok\ntest_duplicate_same_value_is_one_reading (test_hidden.Hidden.test_duplicate_same_value_is_one_reading) ... ok\ntest_three_days_and_int_values (test_hidden.Hidden.test_three_days_and_int_values) ... ok\ntest_value_equal_to_register_max_rejected (test_hidden.Hidden.test_value_equal_to_register_max_rejected) ... FAIL\ntest_zero_use_interval_is_kept (test_hidden.Hidden.test_zero_use_interval_is_kept) ... ok\n\n======================================================================\nFAIL: test_value_equal_to_register_max_rejected (test_hidden.Hidden.test_value_equal_to_register_max_rejected)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_hidden.py\", line 12, in test_value_equal_to_register_max_rejected\n    with self.assertRaises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.002s\n\nFAILED (failures=1)\n"
+  }
+]

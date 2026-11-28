@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "out": "/home/taras/Work/agent-loop-demo/runs/run-5/attempt-4/writer/omb-export",
+  "exportedAt": "2026-11-28T11:25:22.767Z",
+  "server": "http://127.0.0.1:18799",
+  "threadId": "5cfafb08-7cc7-43b7-a39d-7411db44a6d9",
+  "state": "completed",
+  "reason": "Writer finished",
+  "transcripts": [
+    {
+      "threadId": "5cfafb08-7cc7-43b7-a39d-7411db44a6d9",
+      "label": "conversation",
+      "file": "transcripts/conversation-5cfafb08.json",
+      "messages": 3
+    }
+  ],
+  "files": [],
+  "screens": [],
+  "skipped": [],
+  "bytes": 0
+}
