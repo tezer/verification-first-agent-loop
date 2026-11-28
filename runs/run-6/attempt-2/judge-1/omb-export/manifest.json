@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "out": "/home/taras/Work/agent-loop-demo/runs/run-6/attempt-2/judge-1/omb-export",
+  "exportedAt": "2026-11-28T11:29:02.646Z",
+  "server": "http://127.0.0.1:18799",
+  "threadId": "b2793477-ffb9-4d84-8713-8427b8d77fd1",
+  "state": "completed",
+  "reason": "Judge finished",
+  "transcripts": [
+    {
+      "threadId": "b2793477-ffb9-4d84-8713-8427b8d77fd1",
+      "label": "conversation",
+      "file": "transcripts/conversation-b2793477.json",
+      "messages": 3
+    }
+  ],
+  "files": [],
+  "screens": [],
+  "skipped": [],
+  "bytes": 0
+}

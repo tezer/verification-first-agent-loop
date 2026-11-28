@@ -184,6 +184,17 @@ def run_checks(src_dir: Path, which: str) -> dict:
 
 
 # ---------- prompts -----------------------------------------------------------
+def failing_test_source(test_file: Path, names: list) -> str:
+    """The source of the visible tests that failed, so the writer sees the exact input that broke its code."""
+    import ast
+    text = test_file.read_text()
+    out = []
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.FunctionDef) and node.name in names:
+            out.append(ast.get_source_segment(text, node))
+    return "\n\n".join(out)
+
+
 def extract_code(reply: str) -> str:
     blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", reply, re.S)
     return max(blocks, key=len).strip() + "\n" if blocks else ""
@@ -359,7 +370,12 @@ def main():
         if not code:
             feedback, sig = "Your reply had no ```python code block.", "no-code"
         elif not checks[0]["ok"]:
-            feedback, sig = "Visible checks failed:\n```\n" + checks[0]["output"][-2500:] + "\n```", "visible:" + ",".join(checks[0]["failed"])
+            vis_file = ROOT / "checks" / "visible" / "test_visible.py"
+            feedback = ("These visible checks fail on your code. Trace each one by hand through your code, with its "
+                        "exact input, one step at a time:\n```python\n"
+                        + failing_test_source(vis_file, checks[0]["failed"]) + "\n```\nCheck output:\n```\n"
+                        + checks[0]["output"][-1500:] + "\n```")
+            sig = "visible:" + ",".join(checks[0]["failed"])
         elif not checks[1]["ok"]:
             # Hidden checks stay hidden: the writer learns only how many failed. To give it something to
             # act on without leaking them, the judge audits the code and its findings go back, rule text included.

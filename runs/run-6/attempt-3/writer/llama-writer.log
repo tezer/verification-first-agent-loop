@@ -1,0 +1,21 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+0.00.037.633 I srv  llama_server: initializing ...
+0.00.037.644 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.038.813 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.040.468 I srv    load_model: loading model '/home/taras/Work/agent-loop-demo/models/qwen2.5-coder-14b-instruct-q4_k_m.gguf'
+0.00.267.224 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.285.542 I cmn          init: llama threadpool init, n_threads = 8
+0.03.338.748 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.03.341.307 I srv  server_run_i: model loaded
+0.03.341.602 I srv  server_on_li: listening on http://127.0.0.1:8091
+0.04.018.527 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.018.571 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+0.09.722.955 I slot print_timing: id  0 | task 1 | n_gen =    168, tg =  55.42 t/s, tg_3s =  55.76 t/s
+0.12.725.089 I slot print_timing: id  0 | task 1 | n_gen =    334, tg =  55.36 t/s, tg_3s =  55.29 t/s
+0.13.393.719 I slot print_timing: id  0 | task 1 | prompt eval time =    2691.21 ms /  3515 tokens (    0.77 ms per token,  1306.11 tokens per second)
+0.13.393.722 I slot print_timing: id  0 | task 1 |        eval time =    6683.92 ms /   371 tokens (   18.06 ms per token,    55.36 tokens per second)
+0.13.393.722 I slot print_timing: id  0 | task 1 |       total time =    9375.12 ms /  3886 tokens
+0.13.393.727 I slot print_timing: id  0 | task 1 |    graphs reused =        368
+0.13.393.727 I slot print_timing: id  0 | task 1 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.13.393.858 I slot      release: id  0 | task 1 | stop processing: n_tokens = 3885, truncated = 0
+0.14.484.069 I srv    operator(): operator(): cleaning up before exit...
