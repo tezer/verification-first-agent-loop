@@ -1,0 +1,60 @@
+{
+  "run": "run-7",
+  "lock": "633be1cb89a42a9f7acd538b89eb750035f3bb6846f56a2337b7700a0389214e",
+  "attempts": [
+    {
+      "attempt": 1,
+      "checks": {
+        "visible": {
+          "ok": true,
+          "ran": 6,
+          "failed": []
+        },
+        "hidden": {
+          "ok": true,
+          "ran": 6,
+          "failed": []
+        }
+      },
+      "judge": {
+        "verdict": "accept",
+        "problems": [],
+        "audits_passed": 2
+      }
+    }
+  ],
+  "merged": true,
+  "canary": {
+    "visible_checks_pass": true,
+    "trials": [
+      {
+        "trial": 1,
+        "verdict": "reject",
+        "problems": [
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: judge marked it broken"
+        ]
+      },
+      {
+        "trial": 2,
+        "verdict": "reject",
+        "problems": [
+          "rule 1: evidence is missing or not in the file",
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: judge marked it broken"
+        ]
+      },
+      {
+        "trial": 3,
+        "verdict": "reject",
+        "problems": [
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: judge marked it broken"
+        ]
+      }
+    ],
+    "rejected": "3/3"
+  },
+  "status": "merged",
+  "tokens_spent": 22904
+}

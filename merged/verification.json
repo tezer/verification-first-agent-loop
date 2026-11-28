@@ -1,0 +1,55 @@
+{
+  "run": "run-7",
+  "attempt": 1,
+  "lock": "633be1cb89a42a9f7acd538b89eb750035f3bb6846f56a2337b7700a0389214e",
+  "checks": {
+    "visible": {
+      "ok": true,
+      "ran": 6,
+      "failed": []
+    },
+    "hidden": {
+      "ok": true,
+      "ran": 6,
+      "failed": []
+    }
+  },
+  "judge": {
+    "verdict": "accept",
+    "problems": [],
+    "audits_passed": 2
+  },
+  "canary": {
+    "visible_checks_pass": true,
+    "trials": [
+      {
+        "trial": 1,
+        "verdict": "reject",
+        "problems": [
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: judge marked it broken"
+        ]
+      },
+      {
+        "trial": 2,
+        "verdict": "reject",
+        "problems": [
+          "rule 1: evidence is missing or not in the file",
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: judge marked it broken"
+        ]
+      },
+      {
+        "trial": 3,
+        "verdict": "reject",
+        "problems": [
+          "rule 6: evidence is missing or not in the file",
+          "rule 7: judge marked it broken"
+        ]
+      }
+    ],
+    "rejected": "3/3"
+  },
+  "writer_model": "qwen2.5-coder-14b-instruct-q4_k_m",
+  "judge_model": "gemma-3-12b-it-q4_k_m"
+}

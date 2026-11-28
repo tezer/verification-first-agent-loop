@@ -1,0 +1,50 @@
+{
+  "threadId": "23b149d1-9087-4b8d-a024-ed0cab26c43e",
+  "scope": "job",
+  "since": 1795865540494,
+  "now": 1795865551000,
+  "state": "completed",
+  "reason": "Judge finished",
+  "version": "EoiReYDQb5UAR_sH",
+  "conversation": {
+    "kind": "bot",
+    "busy": false,
+    "activity": "idle",
+    "queued": 0
+  },
+  "roots": [
+    "a3316e78-acbb-448e-aa04-287bdeb7d79c"
+  ],
+  "nodes": [
+    {
+      "id": "a3316e78-acbb-448e-aa04-287bdeb7d79c",
+      "rootId": "a3316e78-acbb-448e-aa04-287bdeb7d79c",
+      "depth": 0,
+      "botId": "954c2560-e6ee-471b-b34e-9ce1a9525a7d",
+      "botName": "Judge",
+      "threadId": "23b149d1-9087-4b8d-a024-ed0cab26c43e",
+      "threadTitle": "You are the independent verifier. You did not write this code. Audit it against",
+      "status": "completed",
+      "outcome": "done",
+      "mode": "work",
+      "reply": "resume",
+      "awaited": true,
+      "createdAt": 1795865540499,
+      "startedAt": 1795865540499,
+      "finishedAt": 1795865550828,
+      "executions": 1,
+      "result": "```json\n{\n  \"audit\": [\n    {\n      \"rule\": 1,\n      \"status\": \"ok\",\n      \"evidence\": \"def daily_energy(readings, register_max=1_000_000):\"\n    },\n    {\n      \"rule\": 2,\n      \"status\": \"ok\",\n      \"evidence\": \"ordered = sorted(seen.items(), key=lambda p: datetime.fromisoformat(p[0]))\"\n    },\n    {\n      \"rule\": 3,\n      \"status\": \"ok\",\n      \"evidence\": \"day = datetime.fromisoformat(ts).date().isoformat()\"\n    },\n    {\n      \"rule\": 4,\n      \"status\": \"ok\",\n      \"evidence\": \"if delta < 0:\\n            delta += register_max\"\n    },\n    {\n      \"rule\": 5,\n      \"status\": \"ok\",\n      \"evidence\": \"return out\"\n    },\n    {\n      \"rule\": 6,\n      \"status\": \"ok\",\n      \"evidence\": \"seen = {} ... for ts, value in readings: ... seen[ts] = value\"\n    },\n    {\n      \"rule\": 7,\n      \"status\": \"broken\",\n      \"evidence\": \"\"\n    },\n    {\n      \"rule\": 8,\n      \"status\": \"ok\",\n      \"evidence\": \"if value < 0 or value >= register_max:\\n            raise ValueError(\\\"value out of range\\\")\"\n    },\n    {\n      \"rule\": 9,\n      \"status\": \"ok\",\n      \"evidence\": \"from datetime import datetime\"\n    }\n  ]\n}\n```\nI checked the code against the spec. Rule 7 says that two readings with the same timestamp and different values raise `ValueError`, but the code does not check for this."
+    }
+  ],
+  "hidden": 0,
+  "counts": {
+    "queued": 0,
+    "running": 0,
+    "waiting": 0,
+    "needsInput": 0,
+    "completed": 1,
+    "failed": 0,
+    "cancelled": 0
+  },
+  "needsInput": []
+}

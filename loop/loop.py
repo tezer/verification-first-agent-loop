@@ -237,6 +237,9 @@ def judge_prompt(spec, code, evidence):
             '- "evidence": the exact code, copied character for character from solution.py, that implements the rule. '
             'Empty when broken. For a rule that says something raises ValueError, the evidence must be the condition '
             "that detects that exact case.\n"
+            "Evidence comes from solution.py only. Never quote the spec. For a rule that only describes the input, "
+            "quote the def line. For a rule that forbids something (imports, printing, file or network access), "
+            "quote the import lines, and mark it broken if the file does the forbidden thing.\n"
             'Reply with one JSON object only: {"audit": [{"rule": 1, "status": "ok", "evidence": "..."}, ...]}\n'
             "You do not give the final verdict. The harness merges only if every rule is ok and every evidence string "
             "is really in the file.\n\n"
