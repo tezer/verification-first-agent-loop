@@ -28,7 +28,7 @@ The two models do not fit on the card together, so the loop loads one at a time.
    The loop verifies it at the start and again right before the checks run. A changed file blocks the run.
 2. **Canary.** Before any real work, the judge is shown a planted defect that passes all
    visible checks. It must reject it 3 times out of 3, or the run is blocked.
-3. **Checks.** 6 visible and 6 hidden checks. A failed, skipped or missing check blocks merge
+3. **Checks.** 6 visible and 7 hidden checks. A failed, skipped or missing check blocks merge
    (the loop compares the number of checks that ran with the number expected).
    The writer sees the visible checks. It only learns how many hidden checks failed.
 4. **Independent audit.** The judge did not write the code and is a different model family.
@@ -86,11 +86,14 @@ All of these are in the git history and in `runs/`.
 
 ## What this loop still gets wrong
 
-- **The merged code has a bug that every gate missed.** The spec says two readings with the same
-  timestamp and value count as one reading, and fewer than two readings give `{}`.
-  `daily_energy([("2026-03-01T10:00:00", 5), ("2026-03-01T10:00:00", 5)])` returns
-  `{"2026-03-01": 0}`. No check covers it and both audits marked the rule `ok`.
-  The honest fix is a new acceptance check, written by the product owner and re-locked.
+- **The merged code had a bug that every gate missed (fixed after the run).** The spec says two
+  readings with the same timestamp and value count as one reading, and fewer than two readings give `{}`.
+  `daily_energy([("2026-03-01T10:00:00", 5), ("2026-03-01T10:00:00", 5)])` returned
+  `{"2026-03-01": 0}`. No check covered it and both audits marked the rule `ok`.
+  A seventh hidden check now covers it and the checks were re-locked. That check failed on the
+  run-7 code first, then `merged/solution.py` was fixed by hand to drop exact duplicates before
+  the "fewer than two readings" rule. That hand fix did not go through the loop, so
+  `merged/verification.json` still records run-7 against the old lock.
 - **The judge misses.** 21 of 23 is not 23 of 23. Quote checking proves the quote exists, not that it implements the rule.
 - **The writer does not use tools.** It returns the file in its reply and the loop writes it.
   The engines are set with `tools: false`. Tool calling on these models through OpenMausBot is untested here.

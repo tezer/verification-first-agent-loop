@@ -1,11 +1,11 @@
 from datetime import datetime
 
 def daily_energy(readings, register_max=1_000_000):
-    if len(readings) < 2:
-        return {}
-
     # Sort readings by timestamp
     readings.sort(key=lambda x: datetime.fromisoformat(x[0]))
+    readings = [r for i, r in enumerate(readings) if i == 0 or r != readings[i - 1]]
+    if len(readings) < 2:
+        return {}
 
     # Check for duplicate timestamps with different values
     for i in range(1, len(readings)):
