@@ -4,7 +4,7 @@
   "check_image": "python:3.12-slim",
   "expected_checks": {
     "visible": 6,
-    "hidden": 6
+    "hidden": 7
   },
   "max_attempts": 5,
   "token_budget": 150000,

@@ -34,6 +34,10 @@ class Hidden(unittest.TestCase):
         r = [("2026-03-01T10:00:00", 7), ("2026-03-01T11:00:00", 7)]
         self.assertEqual(daily_energy(r), {"2026-03-01": 0})
 
+    def test_duplicate_pair_is_one_reading(self):
+        r = [("2026-03-01T10:00:00", 5), ("2026-03-01T10:00:00", 5)]
+        self.assertEqual(daily_energy(r), {})
+
 
 if __name__ == "__main__":
     unittest.main()
